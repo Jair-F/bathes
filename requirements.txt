@@ -1,0 +1,19 @@
+# Core machine learning libraries
+torch
+torchvision
+torchaudio  # Inline comments must have at least one space before the #
+
+# Data processing
+numpy
+pandas
+transformers
+datasets
+# onnxruntime
+
+# programming tools
+pytest
+pytest-xdist
+pre-commit
+mypy
+types-PyYAML
+types-setuptools
