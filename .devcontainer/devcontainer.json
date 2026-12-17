@@ -1,0 +1,37 @@
+{
+    "name": "Devcontainer",
+    // "image": "",
+    "build": {
+        "context": "..",
+        "dockerfile": "Dockerfile"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.debugpy",
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "ms-python.isort",
+                "ritwickdey.LiveServer"
+            ]
+        }
+    },
+    "mounts":[
+        "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind",
+        "source=${localEnv:HOME}/.ssh,target=/home/vscode/.ssh,type=bind,readonly",
+        "source=${localEnv:HOME}/.gitconfig,target=/home/vscode//.gitconfig,type=bind,readonly",
+        "source=/dev,target=/dev,type=bind",
+    ],
+    "containerEnv": {
+        "TZ": "Asia/Jerusalem",
+        "DISPLAY": "${localEnv:DISPLAY}",
+    },
+    "runArgs": [
+        "--network=host",
+        "--cap-add=SYS_TIME",
+    ],
+    "initializeCommand": "xhost +local:docker",
+    "postCreateCommand": ".devcontainer/setup_devcontainer.sh",
+
+    // "remoteUser": "vscode"
+}
