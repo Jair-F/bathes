@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>215</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="bar"></div>
+
+  <main class="container">
+    <form id="predict-form" class="card">
+      <h2>Input Values</h2>
+      <div class="input-grid">
+        <div class="field">
+          <label for="ph">ph</label>
+          <input id="ph" name="ph" type="number" step="any" value="7.0" required />
+        </div>
+        <div class="field">
+          <label for="temperature_c">temperature_c</label>
+          <input id="temperature_c" name="temperature_c" type="number" step="any" value="25.0" required />
+        </div>
+        <div class="field">
+          <label for="bath_level_l">bath_level_l</label>
+          <input id="bath_level_l" name="bath_level_l" type="number" step="any" value="800.0" required />
+        </div>
+      </div>
+
+      <button id="send-btn" class="send-btn" type="submit">Calc</button>
+      <div id="error" class="error" role="alert"></div>
+    </form>
+
+    <section class="card">
+      <h2>Output Values</h2>
+      <div class="output-grid">
+        <div class="output-item">
+          <span class="output-name">add_water_l</span>
+          <strong class="output-value" id="out-add_water_l">-</strong>
+        </div>
+        <div class="output-item">
+          <span class="output-name">add_additive_ml</span>
+          <strong class="output-value" id="out-add_additive_ml">-</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    fetch("/static/bar.html")
+      .then((res) => res.text())
+      .then((html) => {
+        document.getElementById("bar").innerHTML = html;
+        for (const link of document.querySelectorAll(".nav-link")) {
+          if (link.getAttribute("href") === "/215") {
+            link.classList.add("active");
+          }
+        }
+      });
+
+    const form = document.getElementById("predict-form");
+    const errorEl = document.getElementById("error");
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      errorEl.textContent = "Example page only — connect /predict/215 when model 215 is ready.";
+    });
+  </script>
+</body>
+</html>

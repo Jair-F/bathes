@@ -42,9 +42,14 @@ def _get_model_and_stats(
 
 
 @app.get("/")
-@app.get("/bath")
-def bath_page() -> FileResponse:
-    return FileResponse(TEMPLATES_DIR / "bath.html")
+@app.get("/213")
+def bath_213_page() -> FileResponse:
+    return FileResponse(TEMPLATES_DIR / "213.html")
+
+
+@app.get("/215")
+def bath_215_page() -> FileResponse:
+    return FileResponse(TEMPLATES_DIR / "215.html")
 
 
 @app.post("/predict")
@@ -61,8 +66,8 @@ def predict(payload: dict[str, float]) -> dict[str, float]:
 
 
 # To add another neural network later:
-# 1. Create bath/templates/<name>.html reusing /static/styles.css
-# 2. Add a link in the .topbar nav of each HTML file
+# 1. Create bath/templates/<name>.html reusing /static/styles.css and /static/bar.html
+# 2. Add a link in bath/templates/bar.html
 # 3. Add a @app.get("/<name>") route and @app.post("/predict/<name>") endpoint here
 
 

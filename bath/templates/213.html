@@ -3,22 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bathes</title>
+  <title>213</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <nav class="topbar">
-    <div class="topbar-inner">
-      <a class="nav-link active" href="/bath">Bath 1</a>
-      <!-- Add future models here by adding a new HTML file and link, e.g.:
-      <a class="nav-link" href="/my-next-model">Next Model</a>
-      -->
-    </div>
-  </nav>
+  <div id="bar"></div>
 
   <main class="container">
     <form id="predict-form" class="card">
-      <h2>Input</h2>
+      <h2>Input Values</h2>
       <div class="input-grid">
         <div class="field">
           <label for="year">year</label>
@@ -83,7 +76,7 @@
     </form>
 
     <section class="card">
-      <h2>Output</h2>
+      <h2>Output Values</h2>
       <div class="output-grid">
         <div class="output-item">
           <span class="output-name">add_di_water_l</span>
@@ -122,6 +115,17 @@
   </main>
 
   <script>
+    fetch("/static/bar.html")
+      .then((res) => res.text())
+      .then((html) => {
+        document.getElementById("bar").innerHTML = html;
+        for (const link of document.querySelectorAll(".nav-link")) {
+          if (link.getAttribute("href") === "/213") {
+            link.classList.add("active");
+          }
+        }
+      });
+
     const form = document.getElementById("predict-form");
     const sendBtn = document.getElementById("send-btn");
     const errorEl = document.getElementById("error");
