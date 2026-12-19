@@ -9,8 +9,8 @@ from torch import nn
 class Network(nn.Module):
     def __init__(
         self,
-        num_inputs: int = 14,
-        num_outputs: int = 8,
+        num_inputs: int = 8,
+        num_outputs: int = 2,
         hidden_sizes: tuple[int, ...] | list[int] = (256, 128, 64, 32),
     ) -> None:
         super().__init__()

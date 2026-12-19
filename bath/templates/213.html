@@ -14,60 +14,36 @@
       <h2>Input Values</h2>
       <div class="input-grid">
         <div class="field">
-          <label for="year">year</label>
-          <input id="year" name="year" type="number" step="any" value="2025" required />
+          <label for="total_acid">Total Acid (3.5 – 15.0)</label>
+          <input id="total_acid" name="total_acid" type="number" step="any" value="14.1" required />
         </div>
         <div class="field">
-          <label for="month">month</label>
-          <input id="month" name="month" type="number" step="any" value="9" required />
+          <label for="cr3">Cr3+ (10 – 50)</label>
+          <input id="cr3" name="cr3" type="number" step="any" value="50.0" required />
         </div>
         <div class="field">
-          <label for="day">day</label>
-          <input id="day" name="day" type="number" step="any" value="7" required />
+          <label for="ph_lab">pH Lab (4.2 – 5.2)</label>
+          <input id="ph_lab" name="ph_lab" type="number" step="any" value="4.3" required />
         </div>
         <div class="field">
-          <label for="hour">hour</label>
-          <input id="hour" name="hour" type="number" step="any" value="0" required />
+          <label for="fe_ppm">Fe (ppm)</label>
+          <input id="fe_ppm" name="fe_ppm" type="number" step="any" value="13.0" required />
         </div>
         <div class="field">
-          <label for="minute">minute</label>
-          <input id="minute" name="minute" type="number" step="any" value="36" required />
+          <label for="zr">Zr (10 – 240)</label>
+          <input id="zr" name="zr" type="number" step="any" value="151.0" required />
         </div>
         <div class="field">
-          <label for="bath_is_color">bath_is_color (0 or 1)</label>
-          <input id="bath_is_color" name="bath_is_color" type="number" step="any" value="0" required />
+          <label for="baskets_since_dose">Baskets Since Dose</label>
+          <input id="baskets_since_dose" name="baskets_since_dose" type="number" step="any" value="80" required />
         </div>
         <div class="field">
-          <label for="ph">ph</label>
-          <input id="ph" name="ph" type="number" step="any" value="8.801" required />
+          <label for="days_since_last_dose">Days Since Last Dose</label>
+          <input id="days_since_last_dose" name="days_since_last_dose" type="number" step="any" value="3" required />
         </div>
         <div class="field">
-          <label for="conductivity_us_cm">conductivity_us_cm</label>
-          <input id="conductivity_us_cm" name="conductivity_us_cm" type="number" step="any" value="1899.2" required />
-        </div>
-        <div class="field">
-          <label for="temperature_c">temperature_c</label>
-          <input id="temperature_c" name="temperature_c" type="number" step="any" value="28.57" required />
-        </div>
-        <div class="field">
-          <label for="solids_pct">solids_pct</label>
-          <input id="solids_pct" name="solids_pct" type="number" step="any" value="1.62" required />
-        </div>
-        <div class="field">
-          <label for="titration_pts">titration_pts</label>
-          <input id="titration_pts" name="titration_pts" type="number" step="any" value="3.47" required />
-        </div>
-        <div class="field">
-          <label for="viscosity_sec">viscosity_sec</label>
-          <input id="viscosity_sec" name="viscosity_sec" type="number" step="any" value="12.07" required />
-        </div>
-        <div class="field">
-          <label for="color_delta_e">color_delta_e</label>
-          <input id="color_delta_e" name="color_delta_e" type="number" step="any" value="0" required />
-        </div>
-        <div class="field">
-          <label for="bath_level_l">bath_level_l</label>
-          <input id="bath_level_l" name="bath_level_l" type="number" step="any" value="904.6" required />
+          <label for="days_since_filter_change">Days Since Filter Change</label>
+          <input id="days_since_filter_change" name="days_since_filter_change" type="number" step="any" value="14" required />
         </div>
       </div>
 
@@ -79,36 +55,16 @@
       <h2>Output Values</h2>
       <div class="output-grid">
         <div class="output-item">
-          <span class="output-name">add_di_water_l</span>
-          <strong class="output-value" id="out-add_di_water_l">-</strong>
+          <span class="output-name">SurTec 609GV (L)</span>
+          <strong class="output-value" id="out-add_surtec_l">-</strong>
         </div>
         <div class="output-item">
-          <span class="output-name">add_ph_adjuster_ml</span>
-          <strong class="output-value" id="out-add_ph_adjuster_ml">-</strong>
+          <span class="output-name">Pump Time (s @ 20 L/h)</span>
+          <strong class="output-value" id="out-pump_seconds">-</strong>
         </div>
         <div class="output-item">
-          <span class="output-name">add_cleaner_surfactant_l</span>
-          <strong class="output-value" id="out-add_cleaner_surfactant_l">-</strong>
-        </div>
-        <div class="output-item">
-          <span class="output-name">add_resin_binder_l</span>
-          <strong class="output-value" id="out-add_resin_binder_l">-</strong>
-        </div>
-        <div class="output-item">
-          <span class="output-name">add_pigment_paste_ml</span>
-          <strong class="output-value" id="out-add_pigment_paste_ml">-</strong>
-        </div>
-        <div class="output-item">
-          <span class="output-name">add_solvent_ml</span>
-          <strong class="output-value" id="out-add_solvent_ml">-</strong>
-        </div>
-        <div class="output-item">
-          <span class="output-name">add_defoamer_ml</span>
-          <strong class="output-value" id="out-add_defoamer_ml">-</strong>
-        </div>
-        <div class="output-item">
-          <span class="output-name">add_biocide_ml</span>
-          <strong class="output-value" id="out-add_biocide_ml">-</strong>
+          <span class="output-name">pH Balance (0 – 1)</span>
+          <strong class="output-value" id="out-ph_balance">-</strong>
         </div>
       </div>
     </section>
@@ -154,12 +110,10 @@
           return;
         }
 
-        for (const [key, value] of Object.entries(data)) {
-          const el = document.getElementById("out-" + key);
-          if (el) {
-            el.textContent = Number(value).toFixed(2);
-          }
-        }
+        const liters = Number(data.add_surtec_l);
+        document.getElementById("out-add_surtec_l").textContent = liters.toFixed(2);
+        document.getElementById("out-pump_seconds").textContent = Math.round(liters * 180);
+        document.getElementById("out-ph_balance").textContent = Number(data.ph_balance).toFixed(2);
       } catch (err) {
         errorEl.textContent = "Could not reach the server. Is bath/app.py running?";
       } finally {

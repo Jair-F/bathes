@@ -4,31 +4,19 @@ import torch
 from torch.utils.data import Dataset, TensorDataset
 
 FEATURE_COLS: list[str] = [
-    "year",
-    "month",
-    "day",
-    "hour",
-    "minute",
-    "bath_is_color",
-    "ph",
-    "conductivity_us_cm",
-    "temperature_c",
-    "solids_pct",
-    "titration_pts",
-    "viscosity_sec",
-    "color_delta_e",
-    "bath_level_l",
+    "total_acid",
+    "cr3",
+    "ph_lab",
+    "fe_ppm",
+    "zr",
+    "baskets_since_dose",
+    "days_since_last_dose",
+    "days_since_filter_change", 
 ]
 
 TARGET_COLS: list[str] = [
-    "add_di_water_l",
-    "add_ph_adjuster_ml",
-    "add_cleaner_surfactant_l",
-    "add_resin_binder_l",
-    "add_pigment_paste_ml",
-    "add_solvent_ml",
-    "add_defoamer_ml",
-    "add_biocide_ml",
+    "add_surtec_l",
+    "ph_balance",
 ]
 
 

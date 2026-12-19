@@ -14,16 +14,28 @@
       <h2>Input Values</h2>
       <div class="input-grid">
         <div class="field">
-          <label for="ph">ph</label>
-          <input id="ph" name="ph" type="number" step="any" value="7.0" required />
+          <label for="ph_lab">pH Lab</label>
+          <input id="ph_lab" name="ph_lab" type="number" step="any" value="5.3" required />
         </div>
         <div class="field">
-          <label for="temperature_c">temperature_c</label>
-          <input id="temperature_c" name="temperature_c" type="number" step="any" value="25.0" required />
+          <label for="display_us">Display BE2884 (µS/cm, max 20)</label>
+          <input id="display_us" name="display_us" type="number" step="any" value="12.0" required />
         </div>
         <div class="field">
-          <label for="bath_level_l">bath_level_l</label>
-          <input id="bath_level_l" name="bath_level_l" type="number" step="any" value="800.0" required />
+          <label for="conductivity_us">Conductivity Lab (µS/cm, max 20)</label>
+          <input id="conductivity_us" name="conductivity_us" type="number" step="any" value="16.0" required />
+        </div>
+        <div class="field">
+          <label for="days_since_bath_change">Days Since Bath Change</label>
+          <input id="days_since_bath_change" name="days_since_bath_change" type="number" step="any" value="100" required />
+        </div>
+        <div class="field">
+          <label for="days_since_column_change">Days Since Column Change</label>
+          <input id="days_since_column_change" name="days_since_column_change" type="number" step="any" value="40" required />
+        </div>
+        <div class="field">
+          <label for="days_since_biocide">Days Since Biocide</label>
+          <input id="days_since_biocide" name="days_since_biocide" type="number" step="any" value="14" required />
         </div>
       </div>
 
@@ -35,12 +47,16 @@
       <h2>Output Values</h2>
       <div class="output-grid">
         <div class="output-item">
-          <span class="output-name">add_water_l</span>
-          <strong class="output-value" id="out-add_water_l">-</strong>
+          <span class="output-name">Biocide (L)</span>
+          <strong class="output-value" id="out-add_biocide_l">-</strong>
         </div>
         <div class="output-item">
-          <span class="output-name">add_additive_ml</span>
-          <strong class="output-value" id="out-add_additive_ml">-</strong>
+          <span class="output-name">Replace Columns (0 – 1)</span>
+          <strong class="output-value" id="out-replace_columns">-</strong>
+        </div>
+        <div class="output-item">
+          <span class="output-name">Replace Bath (0 – 1)</span>
+          <strong class="output-value" id="out-replace_bath">-</strong>
         </div>
       </div>
     </section>
@@ -63,7 +79,7 @@
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      errorEl.textContent = "Example page only — connect /predict/215 when model 215 is ready.";
+      errorEl.textContent = "Dataset ready at data/215/bath_215.csv — connect /predict/215 when model 215 is ready.";
     });
   </script>
 </body>

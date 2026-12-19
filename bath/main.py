@@ -8,30 +8,24 @@ from model import Network
 from torch import nn
 from torch.utils.data import DataLoader
 
-BATCH_SIZE = 32
-TRAIN_EPOCHS = 60
+BATCH_SIZE = 16
+TRAIN_EPOCHS = 120
 LEARNING_RATE = 1e-3
-WEIGHT_DECAY = 1e-4
+WEIGHT_DECAY = 1e-3
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_PATH = BASE_DIR / "train_bath_data.csv"
-MODEL_PATH = BASE_DIR / "bath_model.pt"
+DATA_PATH = BASE_DIR.parent / "data" / "213" / "bath_213.csv"
+MODEL_PATH = BASE_DIR / "bath_213_model.pt"
 
 DEFAULT_SAMPLE: dict[str, float] = {
-    "year": 2025.0,
-    "month": 9.0,
-    "day": 7.0,
-    "hour": 0.0,
-    "minute": 36.0,
-    "bath_is_color": 0.0,
-    "ph": 8.801,
-    "conductivity_us_cm": 1899.2,
-    "temperature_c": 28.57,
-    "solids_pct": 1.62,
-    "titration_pts": 3.47,
-    "viscosity_sec": 12.07,
-    "color_delta_e": 0.0,
-    "bath_level_l": 904.6,
+    "total_acid": 14.1,
+    "cr3": 50.0,
+    "ph_lab": 4.3,
+    "fe_ppm": 13.0,
+    "zr": 151.0,
+    "baskets_since_dose": 80.0,
+    "days_since_last_dose": 3.0,
+    "days_since_filter_change": 14.0,
 }
 
 device = torch.device(
