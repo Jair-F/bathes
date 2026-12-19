@@ -14,7 +14,7 @@ from model import Network
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
-app = FastAPI(title="Neural Networks Predictor")
+app = FastAPI(title="Bathes")
 app.mount("/static", StaticFiles(directory=TEMPLATES_DIR), name="static")
 
 _STATE: dict[str, Any] = {}

@@ -32,7 +32,7 @@ class Network(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         raw: torch.Tensor = self.layers(x)
-        return F.softplus(raw)
+        return F.softplus(raw) # activation func
 
     def save_checkpoint(
         self,

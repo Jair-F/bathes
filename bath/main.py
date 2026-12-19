@@ -8,8 +8,8 @@ from model import Network
 from torch import nn
 from torch.utils.data import DataLoader
 
-BATCH_SIZE = 2048
-TRAIN_EPOCHS = 80
+BATCH_SIZE = 32
+TRAIN_EPOCHS = 60
 LEARNING_RATE = 1e-3
 WEIGHT_DECAY = 1e-4
 
