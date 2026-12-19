@@ -19,6 +19,7 @@ INVALID_COMMENTS_213 = (
     "לא התווסף",
     "ללא ערבוב",
     "לא בוצע",
+    "לא עבדה",
     "תקלה",
 )
 PH_BALANCE_KEYWORDS = ("איזון PH", "אזון PH", "תיקון PH", "איזון pH")
@@ -294,6 +295,11 @@ def prepare_215(workbook: openpyxl.Workbook) -> pd.DataFrame:
         add_biocide_l = amt if ("biocid" in chem and not np.isnan(amt)) else 0.0
         replace_columns = _has_marker(raw[15])
         replace_bath = _has_marker(raw[16])
+        comment_215 = f"{raw[3] or ''} {raw[4] or ''}".strip()
+        # Row 506 marks 'החלפת קולונות' in comments with 'X' shifted into the bath column.
+        if "החלפת קולונות" in comment_215 and replace_columns == 0.0 and replace_bath == 1.0:
+            replace_columns = 1.0
+            replace_bath = 0.0
 
         rows.append(
             {

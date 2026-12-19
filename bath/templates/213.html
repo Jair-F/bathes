@@ -14,16 +14,32 @@
       <h2>Input Values</h2>
       <div class="input-grid">
         <div class="field">
+          <label for="month">Month (1 – 12)</label>
+          <input id="month" name="month" type="number" min="1" max="12" step="1" value="12" required />
+        </div>
+        <div class="field">
+          <label for="day">Day of Month (1 – 31)</label>
+          <input id="day" name="day" type="number" min="1" max="31" step="1" value="16" required />
+        </div>
+        <div class="field">
+          <label for="hour">Hour (0 – 23)</label>
+          <input id="hour" name="hour" type="number" min="0" max="23" step="1" value="6" required />
+        </div>
+        <div class="field">
+          <label for="minute">Minute (0 – 59)</label>
+          <input id="minute" name="minute" type="number" min="0" max="59" step="1" value="30" required />
+        </div>
+        <div class="field">
           <label for="total_acid">Total Acid (3.5 – 15.0)</label>
           <input id="total_acid" name="total_acid" type="number" step="any" value="14.1" required />
         </div>
         <div class="field">
           <label for="cr3">Cr3+ (10 – 50)</label>
-          <input id="cr3" name="cr3" type="number" step="any" value="50.0" required />
+          <input id="cr3" name="cr3" type="number" step="any" value="54.4" required />
         </div>
         <div class="field">
           <label for="ph_lab">pH Lab (4.2 – 5.2)</label>
-          <input id="ph_lab" name="ph_lab" type="number" step="any" value="4.3" required />
+          <input id="ph_lab" name="ph_lab" type="number" step="any" value="4.8" required />
         </div>
         <div class="field">
           <label for="fe_ppm">Fe (ppm)</label>
@@ -35,15 +51,15 @@
         </div>
         <div class="field">
           <label for="baskets_since_dose">Baskets Since Dose</label>
-          <input id="baskets_since_dose" name="baskets_since_dose" type="number" step="any" value="80" required />
+          <input id="baskets_since_dose" name="baskets_since_dose" type="number" step="any" value="90" required />
         </div>
         <div class="field">
           <label for="days_since_last_dose">Days Since Last Dose</label>
-          <input id="days_since_last_dose" name="days_since_last_dose" type="number" step="any" value="3" required />
+          <input id="days_since_last_dose" name="days_since_last_dose" type="number" step="any" value="7.6" required />
         </div>
         <div class="field">
           <label for="days_since_filter_change">Days Since Filter Change</label>
-          <input id="days_since_filter_change" name="days_since_filter_change" type="number" step="any" value="14" required />
+          <input id="days_since_filter_change" name="days_since_filter_change" type="number" step="any" value="37" required />
         </div>
       </div>
 
@@ -59,12 +75,16 @@
           <strong class="output-value" id="out-add_surtec_l">-</strong>
         </div>
         <div class="output-item">
-          <span class="output-name">Pump Time (s @ 20 L/h)</span>
-          <strong class="output-value" id="out-pump_seconds">-</strong>
+          <span class="output-name">Pump Time (s)</span>
+          <strong class="output-value" id="out-add_seconds">-</strong>
         </div>
         <div class="output-item">
           <span class="output-name">pH Balance (0 – 1)</span>
           <strong class="output-value" id="out-ph_balance">-</strong>
+        </div>
+        <div class="output-item">
+          <span class="output-name">Replace Filter (0 – 1)</span>
+          <strong class="output-value" id="out-replace_filter">-</strong>
         </div>
       </div>
     </section>
@@ -110,10 +130,10 @@
           return;
         }
 
-        const liters = Number(data.add_surtec_l);
-        document.getElementById("out-add_surtec_l").textContent = liters.toFixed(2);
-        document.getElementById("out-pump_seconds").textContent = Math.round(liters * 180);
+        document.getElementById("out-add_surtec_l").textContent = Number(data.add_surtec_l).toFixed(2);
+        document.getElementById("out-add_seconds").textContent = Math.round(Number(data.add_seconds));
         document.getElementById("out-ph_balance").textContent = Number(data.ph_balance).toFixed(2);
+        document.getElementById("out-replace_filter").textContent = Number(data.replace_filter).toFixed(2);
       } catch (err) {
         errorEl.textContent = "Could not reach the server. Is bath/app.py running?";
       } finally {

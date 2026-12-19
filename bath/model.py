@@ -11,7 +11,7 @@ class Network(nn.Module):
         self,
         num_inputs: int = 8,
         num_outputs: int = 2,
-        hidden_sizes: tuple[int, ...] | list[int] = (256, 128, 64, 32),
+        hidden_sizes: tuple[int, ...] | list[int] = (64, 32),
     ) -> None:
         super().__init__()
         hidden_tuple = tuple(hidden_sizes)

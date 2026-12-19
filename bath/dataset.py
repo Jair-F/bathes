@@ -3,7 +3,12 @@ import pandas as pd
 import torch
 from torch.utils.data import Dataset, TensorDataset
 
+# Note: 'year' is stored in bath_213.csv for reference, intentionally excluded here.
 FEATURE_COLS: list[str] = [
+    "month",
+    "day",
+    "hour",
+    "minute",
     "total_acid",
     "cr3",
     "ph_lab",
@@ -11,12 +16,14 @@ FEATURE_COLS: list[str] = [
     "zr",
     "baskets_since_dose",
     "days_since_last_dose",
-    "days_since_filter_change", 
+    "days_since_filter_change",
 ]
 
 TARGET_COLS: list[str] = [
     "add_surtec_l",
+    "add_seconds",
     "ph_balance",
+    "replace_filter",
 ]
 
 

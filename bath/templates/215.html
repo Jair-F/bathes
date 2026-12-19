@@ -14,28 +14,44 @@
       <h2>Input Values</h2>
       <div class="input-grid">
         <div class="field">
+          <label for="month">Month (1 – 12)</label>
+          <input id="month" name="month" type="number" min="1" max="12" step="1" value="12" required />
+        </div>
+        <div class="field">
+          <label for="day">Day of Month (1 – 31)</label>
+          <input id="day" name="day" type="number" min="1" max="31" step="1" value="13" required />
+        </div>
+        <div class="field">
+          <label for="hour">Hour (0 – 23)</label>
+          <input id="hour" name="hour" type="number" min="0" max="23" step="1" value="12" required />
+        </div>
+        <div class="field">
+          <label for="minute">Minute (0 – 59)</label>
+          <input id="minute" name="minute" type="number" min="0" max="59" step="1" value="0" required />
+        </div>
+        <div class="field">
           <label for="ph_lab">pH Lab</label>
-          <input id="ph_lab" name="ph_lab" type="number" step="any" value="5.3" required />
+          <input id="ph_lab" name="ph_lab" type="number" step="any" value="5.93" required />
         </div>
         <div class="field">
           <label for="display_us">Display BE2884 (µS/cm, max 20)</label>
-          <input id="display_us" name="display_us" type="number" step="any" value="12.0" required />
+          <input id="display_us" name="display_us" type="number" step="any" value="4.0" required />
         </div>
         <div class="field">
           <label for="conductivity_us">Conductivity Lab (µS/cm, max 20)</label>
-          <input id="conductivity_us" name="conductivity_us" type="number" step="any" value="16.0" required />
+          <input id="conductivity_us" name="conductivity_us" type="number" step="any" value="3.22" required />
         </div>
         <div class="field">
           <label for="days_since_bath_change">Days Since Bath Change</label>
-          <input id="days_since_bath_change" name="days_since_bath_change" type="number" step="any" value="100" required />
+          <input id="days_since_bath_change" name="days_since_bath_change" type="number" step="any" value="3" required />
         </div>
         <div class="field">
           <label for="days_since_column_change">Days Since Column Change</label>
-          <input id="days_since_column_change" name="days_since_column_change" type="number" step="any" value="40" required />
+          <input id="days_since_column_change" name="days_since_column_change" type="number" step="any" value="55" required />
         </div>
         <div class="field">
           <label for="days_since_biocide">Days Since Biocide</label>
-          <input id="days_since_biocide" name="days_since_biocide" type="number" step="any" value="14" required />
+          <input id="days_since_biocide" name="days_since_biocide" type="number" step="any" value="10" required />
         </div>
       </div>
 

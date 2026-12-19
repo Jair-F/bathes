@@ -18,14 +18,18 @@ DATA_PATH = BASE_DIR.parent / "data" / "213" / "bath_213.csv"
 MODEL_PATH = BASE_DIR / "bath_213_model.pt"
 
 DEFAULT_SAMPLE: dict[str, float] = {
+    "month": 12.0,
+    "day": 16.0,
+    "hour": 6.0,
+    "minute": 30.0,
     "total_acid": 14.1,
-    "cr3": 50.0,
-    "ph_lab": 4.3,
+    "cr3": 54.4,
+    "ph_lab": 4.8,
     "fe_ppm": 13.0,
     "zr": 151.0,
-    "baskets_since_dose": 80.0,
-    "days_since_last_dose": 3.0,
-    "days_since_filter_change": 14.0,
+    "baskets_since_dose": 90.0,
+    "days_since_last_dose": 7.6,
+    "days_since_filter_change": 37.0,
 }
 
 device = torch.device(
