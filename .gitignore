@@ -1,1 +1,6 @@
-data/**
+examples/data/**
+__pycache__
+*.pt
+*.csv
+*.json
+.DS_Store

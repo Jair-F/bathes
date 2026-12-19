@@ -1,7 +1,9 @@
 import os
+from typing import Any
+
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 
 class Network(nn.Module):
@@ -9,19 +11,19 @@ class Network(nn.Module):
         self,
         num_inputs: int = 14,
         num_outputs: int = 8,
-        hidden_sizes: tuple[int, ...] = (256, 128, 64, 32),
-    ):
+        hidden_sizes: tuple[int, ...] | list[int] = (256, 128, 64, 32),
+    ) -> None:
         super().__init__()
-        hidden_sizes = tuple(hidden_sizes)
-        self.config = {
+        hidden_tuple = tuple(hidden_sizes)
+        self.config: dict[str, Any] = {
             "num_inputs": num_inputs,
             "num_outputs": num_outputs,
-            "hidden_sizes": list(hidden_sizes),
+            "hidden_sizes": list(hidden_tuple),
         }
 
         layers: list[nn.Module] = []
         in_dim = num_inputs
-        for h in hidden_sizes:
+        for h in hidden_tuple:
             layers.extend([nn.Linear(in_dim, h), nn.ReLU()])
             in_dim = h
         layers.append(nn.Linear(in_dim, num_outputs))
@@ -29,19 +31,19 @@ class Network(nn.Module):
         self.layers = nn.Sequential(*layers)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        raw = self.layers(x)
+        raw: torch.Tensor = self.layers(x)
         return F.softplus(raw)
 
     def save_checkpoint(
         self,
         filepath: str,
-        optimizer=None,
+        optimizer: torch.optim.Optimizer | None = None,
         epoch: int = 0,
         loss: float | None = None,
-        norm_stats: dict | None = None,
-    ):
+        norm_stats: dict[str, torch.Tensor] | None = None,
+    ) -> None:
         os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
-        checkpoint = {
+        checkpoint: dict[str, Any] = {
             "config": self.config,
             "state_dict": self.state_dict(),
             "epoch": epoch,
@@ -56,17 +58,23 @@ class Network(nn.Module):
         cls,
         filepath: str,
         optimizer: torch.optim.Optimizer | None = None,
-        device=None,
+        device: torch.device | None = None,
         for_training: bool = False,
-    ):
+    ) -> tuple["Network", dict[str, Any]]:
         if device is None:
             device = torch.device(
-                "cuda" if torch.cuda.is_available()
-                else "mps" if torch.backends.mps.is_available()
-                else "cpu"
+                "cuda"
+                if torch.cuda.is_available()
+                else "mps"
+                if torch.backends.mps.is_available()
+                else "cpu",
             )
 
-        checkpoint = torch.load(filepath, map_location=device, weights_only=True)
+        checkpoint: dict[str, Any] = torch.load(
+            filepath,
+            map_location=device,
+            weights_only=True,
+        )
         model = cls(**checkpoint["config"]).to(device)
         model.load_state_dict(checkpoint["state_dict"])
 
@@ -79,7 +87,7 @@ class Network(nn.Module):
 
         return model, checkpoint
 
-    def export_onnx(self, filepath: str, opset_version: int = 17):
+    def export_onnx(self, filepath: str, opset_version: int = 17) -> None:
         os.makedirs(os.path.dirname(filepath) or ".", exist_ok=True)
         was_training = self.training
         orig_device = next(self.parameters()).device
@@ -90,11 +98,14 @@ class Network(nn.Module):
             dummy_input = torch.randn(1, self.config["num_inputs"], device="cpu")
             torch.onnx.export(
                 self,
-                dummy_input,
+                (dummy_input,),
                 filepath,
                 input_names=["input"],
                 output_names=["dosing_scaled"],
-                dynamic_axes={"input": {0: "batch_size"}, "dosing_scaled": {0: "batch_size"}},
+                dynamic_axes={
+                    "input": {0: "batch_size"},
+                    "dosing_scaled": {0: "batch_size"},
+                },
                 opset_version=opset_version,
             )
         finally:

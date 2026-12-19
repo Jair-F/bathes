@@ -1,9 +1,9 @@
+import numpy as np
+import pandas as pd
 import torch
 from torch.utils.data import Dataset, TensorDataset
-import pandas as pd
-import numpy as np
 
-FEATURE_COLS = [
+FEATURE_COLS: list[str] = [
     "year",
     "month",
     "day",
@@ -20,7 +20,7 @@ FEATURE_COLS = [
     "bath_level_l",
 ]
 
-TARGET_COLS = [
+TARGET_COLS: list[str] = [
     "add_di_water_l",
     "add_ph_adjuster_ml",
     "add_cleaner_surfactant_l",
@@ -31,30 +31,70 @@ TARGET_COLS = [
     "add_biocide_ml",
 ]
 
-class ToyDataset(Dataset):
-    def _load_data(self, file_name:str, device:torch.Device) -> torch.Tensor:
+
+class ToyDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
+    def __init__(
+        self,
+        file_path: str,
+        x_mean: torch.Tensor | None = None,
+        x_std: torch.Tensor | None = None,
+        y_scale: torch.Tensor | None = None,
+    ) -> None:
+        self.x_mean: torch.Tensor
+        self.x_std: torch.Tensor
+        self.y_scale: torch.Tensor
+        self._dataset: TensorDataset = self._load_data(
+            file_path,
+            x_mean=x_mean,
+            x_std=x_std,
+            y_scale=y_scale,
+        )
+
+    def _load_data(
+        self,
+        file_name: str,
+        x_mean: torch.Tensor | None = None,
+        x_std: torch.Tensor | None = None,
+        y_scale: torch.Tensor | None = None,
+    ) -> TensorDataset:
         data = pd.read_csv(file_name)
+        x_raw = data[FEATURE_COLS].to_numpy(dtype=np.float32)
+        y_raw = data[TARGET_COLS].to_numpy(dtype=np.float32)
 
-        data_x_raw = data[FEATURE_COLS].to_numpy(dtype=np.float32)
-        data_y_raw = data[TARGET_COLS].to_numpy(dtype=np.float32)
+        if x_mean is None:
+            self.x_mean = torch.tensor(x_raw.mean(axis=0, keepdims=True), dtype=torch.float32)
+        else:
+            self.x_mean = x_mean.detach().cpu().to(dtype=torch.float32)
 
-        self.x_mean = data_x_raw.mean(axis=0, keepdims=True)
-        self.x_std = np.where(data_x_raw.std(axis=0, keepdims=True) < 1e-6, 1.0, data_x_raw.std(axis=0, keepdims=True))
-    
-        y_scale = np.where(data_y_raw.max(axis=0, keepdims=True) < 1e-6, 1.0, data_y_raw.max(axis=0, keepdims=True))
-        self.y_scale = torch.tensor(y_scale, dtype=torch.float32, device=device)
-    
-        X_train = torch.tensor((data_x_raw - self.x_mean) / self.x_std, dtype=torch.float32)
-        Y_train_scaled = torch.tensor(data_y_raw / y_scale, dtype=torch.float32)
+        if x_std is None:
+            std_raw = x_raw.std(axis=0, keepdims=True)
+            self.x_std = torch.tensor(np.where(std_raw < 1e-6, 1.0, std_raw), dtype=torch.float32)
+        else:
+            self.x_std = x_std.detach().cpu().to(dtype=torch.float32)
 
-        self._dataset = TensorDataset(X_train, Y_train_scaled)
+        if y_scale is None:
+            max_raw = y_raw.max(axis=0, keepdims=True)
+            self.y_scale = torch.tensor(
+                np.where(max_raw < 1e-6, 1.0, max_raw),
+                dtype=torch.float32,
+            )
+        else:
+            self.y_scale = y_scale.detach().cpu().to(dtype=torch.float32)
 
+        x_norm = (torch.tensor(x_raw, dtype=torch.float32) - self.x_mean) / self.x_std
+        y_scaled = torch.tensor(y_raw, dtype=torch.float32) / self.y_scale
+        return TensorDataset(x_norm, y_scaled)
 
-    def __init__(self, file_path: str):
-        self._data = self._load_data()
+    def get_norm_stats(self) -> dict[str, torch.Tensor]:
+        return {
+            "x_mean": self.x_mean,
+            "x_std": self.x_std,
+            "y_scale": self.y_scale,
+        }
 
-    def __getitem__(self, index) -> torch.Tensor:
-        return self._data[index]
+    def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
+        x, y = self._dataset[index]
+        return x, y
 
-    def __len__(self) -> torch.Size:
-        return self._data.shape # ? shape[0]
+    def __len__(self) -> int:
+        return len(self._dataset)

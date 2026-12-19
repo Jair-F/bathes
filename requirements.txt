@@ -1,19 +1,23 @@
-# Core machine learning libraries
-torch
-torchvision
-torchaudio  # Inline comments must have at least one space before the #
+datasets
+# onnxruntime
+
+# Web app
+fastapi
+mypy
 
 # Data processing
 numpy
 pandas
-transformers
-datasets
-# onnxruntime
+pre-commit
 
 # programming tools
 pytest
 pytest-xdist
-pre-commit
-mypy
+# Core machine learning libraries
+torch
+torchaudio  # Inline comments must have at least one space before the #
+torchvision
+transformers
 types-PyYAML
 types-setuptools
+uvicorn
