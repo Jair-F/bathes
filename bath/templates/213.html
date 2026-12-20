@@ -12,35 +12,56 @@
   <main class="container">
     <form id="predict-form" class="card">
       <h2>Input Values</h2>
+
+      <div class="datetime-group">
+        <div class="datetime-header">
+          <h3 class="section-subtitle">Date &amp; Time</h3>
+          <button id="now-btn" class="now-btn" type="button" title="Insert current date and time">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"></path>
+            </svg>
+            <span>Now</span>
+          </button>
+        </div>
+
+        <div class="input-grid">
+          <div class="field">
+            <label for="month">Month (1 – 12)</label>
+            <input id="month" name="month" type="number" min="1" max="12" step="1" value="12" required />
+          </div>
+          <div class="field">
+            <label for="day">Day of Month (1 – 31)</label>
+            <input id="day" name="day" type="number" min="1" max="31" step="1" value="16" required />
+          </div>
+          <div class="field">
+            <label for="day_of_week">Day of Week</label>
+            <select id="day_of_week" name="day_of_week" required>
+              <option value="6">Sunday (ראשון)</option>
+              <option value="0">Monday (שני)</option>
+              <option value="1">Tuesday (שלישי)</option>
+              <option value="2" selected>Wednesday (רביעי)</option>
+              <option value="3">Thursday (חמישי)</option>
+              <option value="4">Friday (שישי)</option>
+              <option value="5">Saturday (שבת)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="hour">Hour (0 – 23)</label>
+            <input id="hour" name="hour" type="number" min="0" max="23" step="1" value="6" required />
+          </div>
+          <div class="field">
+            <label for="minute">Minute (0 – 59)</label>
+            <input id="minute" name="minute" type="number" min="0" max="59" step="1" value="30" required />
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-subtitle">Bath Measurements</h3>
       <div class="input-grid">
-        <div class="field">
-          <label for="month">Month (1 – 12)</label>
-          <input id="month" name="month" type="number" min="1" max="12" step="1" value="12" required />
-        </div>
-        <div class="field">
-          <label for="day">Day of Month (1 – 31)</label>
-          <input id="day" name="day" type="number" min="1" max="31" step="1" value="16" required />
-        </div>
-        <div class="field">
-          <label for="day_of_week">Day of Week</label>
-          <select id="day_of_week" name="day_of_week" required>
-            <option value="6">Sunday (ראשון)</option>
-            <option value="0">Monday (שני)</option>
-            <option value="1">Tuesday (שלישי)</option>
-            <option value="2" selected>Wednesday (רביעי)</option>
-            <option value="3">Thursday (חמישי)</option>
-            <option value="4">Friday (שישי)</option>
-            <option value="5">Saturday (שבת)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="hour">Hour (0 – 23)</label>
-          <input id="hour" name="hour" type="number" min="0" max="23" step="1" value="6" required />
-        </div>
-        <div class="field">
-          <label for="minute">Minute (0 – 59)</label>
-          <input id="minute" name="minute" type="number" min="0" max="59" step="1" value="30" required />
-        </div>
         <div class="field">
           <label for="total_acid">Total Acid (3.5 – 15.0)</label>
           <input id="total_acid" name="total_acid" type="number" step="any" value="14.1" required />
@@ -130,6 +151,19 @@
           // Keeps static v1.0.0 fallback from footer.html
         }
       });
+
+    document.getElementById("now-btn").addEventListener("click", () => {
+      const now = new Date();
+      document.getElementById("month").value = String(now.getMonth() + 1);
+      document.getElementById("day").value = String(now.getDate());
+      document.getElementById("hour").value = String(now.getHours());
+      document.getElementById("minute").value = String(now.getMinutes());
+      const dowEl = document.getElementById("day_of_week");
+      if (dowEl) {
+        // Convert JS getDay() (0=Sun..6=Sat) to Python weekday (0=Mon..6=Sun)
+        dowEl.value = String((now.getDay() + 6) % 7);
+      }
+    });
 
     const form = document.getElementById("predict-form");
     const sendBtn = document.getElementById("send-btn");

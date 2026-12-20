@@ -93,6 +93,66 @@ body {
   margin: 0 0 1rem;
 }
 
+/* Grouped Date & Time sub-panel */
+.section-subtitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.datetime-group {
+  background: rgba(15, 20, 28, 0.45);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.datetime-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.datetime-header .section-subtitle {
+  margin: 0;
+}
+
+.now-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+
+.now-btn:hover {
+  background: rgba(59, 130, 246, 0.26);
+  border-color: var(--accent);
+}
+
+.now-btn:active {
+  transform: scale(0.98);
+}
+
+.now-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
 /* Responsive input grid: 1 col on small phones, 2-3 cols on larger screens */
 .input-grid {
   display: grid;
@@ -110,23 +170,6 @@ body {
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--muted);
-}
-
-.field input {
-  width: 100%;
-  padding: 0.7rem 0.85rem;
-  font-size: 1.05rem;
-  color: var(--text);
-  background: var(--bg);
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.field input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
 }
 
 .field input,
