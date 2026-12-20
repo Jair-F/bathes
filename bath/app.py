@@ -9,7 +9,7 @@ from dataset import FEATURE_COLS
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from main import MODEL_PATH, device, predict_sample
+from bath.train import MODEL_PATH, device, predict_sample
 from model import Network
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
@@ -27,7 +27,7 @@ def _get_model_and_stats(
         if not model_path.exists():
             raise HTTPException(
                 status_code=503,
-                detail=f"Model checkpoint not found at {model_path}. Run bath/main.py first.",
+                detail=f"Model checkpoint not found at {model_path}. Run bath/train.py first.",
             )
         model, checkpoint = Network.load_checkpoint(
             str(model_path),

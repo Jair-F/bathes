@@ -10,9 +10,14 @@ import openpyxl
 import pandas as pd
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-SOURCE_XLSX = ROOT_DIR / "data" / "213.xlsx"
+SOURCE_XLSX = ROOT_DIR / "data" / "215.xlsx"
+if not SOURCE_XLSX.exists():
+    SOURCE_XLSX = ROOT_DIR / "data" / "213.xlsx"
+
 OUT_213 = ROOT_DIR / "data" / "213" / "bath_213.csv"
 OUT_215 = ROOT_DIR / "data" / "215" / "bath_215.csv"
+
+DEFAULT_MISSING_TIME = time(8, 0)
 
 INVALID_COMMENTS_213 = (
     "פסולה",
@@ -23,6 +28,7 @@ INVALID_COMMENTS_213 = (
     "תקלה",
 )
 PH_BALANCE_KEYWORDS = ("איזון PH", "אזון PH", "תיקון PH", "איזון pH")
+POST_PH_BALANCE_KEYWORDS = ("לאחר איזון", "אחרי איזון")
 
 YEAR_FIXES_213: dict[int, int] = {
     2009: 2019,
@@ -30,6 +36,7 @@ YEAR_FIXES_213: dict[int, int] = {
     2012: 2023,
     2004: 2024,
     2006: 2026,
+    2016: 2026,
 }
 
 
@@ -57,27 +64,31 @@ def _parse_datetime(raw_date: Any, raw_time: Any) -> datetime | None:
         dt_time = raw_time
     elif isinstance(raw_time, datetime):
         dt_time = raw_time.time()
-    elif isinstance(raw_time, str):
+    elif isinstance(raw_time, str) and raw_time.strip() != "":
         cleaned = raw_time.strip().replace(".", ":")
-        try:
-            dt_time = datetime.strptime(cleaned, "%H:%M").time()
-        except ValueError:
-            dt_time = time(0, 0)
+        parsed_time: time | None = None
+        for tfmt in ("%H:%M", "%H:%M:%S"):
+            try:
+                parsed_time = datetime.strptime(cleaned, tfmt).time()
+                break
+            except ValueError:
+                continue
+        dt_time = parsed_time if parsed_time is not None else DEFAULT_MISSING_TIME
     else:
-        dt_time = time(0, 0)
+        dt_time = DEFAULT_MISSING_TIME
 
     return datetime.combine(dt_date, dt_time)
 
 
 def _to_float(value: Any) -> float:
-    if isinstance(value, (int, float)):
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
         return float(value)
     return float("nan")
 
 
 def _parse_number(value: Any) -> float:
     """Parse numeric cells and unit-suffixed strings like '3l' or '158720 m2'."""
-    if isinstance(value, (int, float)):
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
         return float(value)
     if isinstance(value, str):
         cleaned = value.replace(",", "")
@@ -92,24 +103,42 @@ def _has_marker(value: Any) -> float:
 
 
 def _merge_same_day_dose(df: pd.DataFrame, target_cols: list[str]) -> pd.DataFrame:
-    """Merge measurement-only rows followed by an action row on the same day."""
-    keep_rows: list[int] = []
+    """Merge pre-action measurement rows and split-action pairs on the same day."""
     df = df.copy().reset_index(drop=True)
+    merged_rows: list[pd.Series] = []
     i = 0
     while i < len(df):
+        cur = df.iloc[i].copy()
         if i + 1 < len(df):
-            cur = df.iloc[i]
             nxt = df.iloc[i + 1]
             same_day = cur["dt"].date() == nxt["dt"].date()
+            hours_apart = (nxt["dt"] - cur["dt"]).total_seconds() / 3600.0
             cur_has_action = any(float(cur[col]) > 0.0 for col in target_cols)
             nxt_has_action = any(float(nxt[col]) > 0.0 for col in target_cols)
+
             if same_day and not cur_has_action and nxt_has_action:
-                # Skip duplicate pre-action snapshot; nxt already carries its state.
                 i += 1
                 continue
-        keep_rows.append(i)
+
+            if (
+                same_day
+                and 0.0 <= hours_apart <= 3.0
+                and "add_surtec_l" in target_cols
+                and float(cur["add_surtec_l"]) == 0.0
+                and float(cur.get("ph_balance", 0.0)) == 1.0
+                and float(nxt["add_surtec_l"]) > 0.0
+                and float(nxt["baskets_since_dose"]) >= float(cur["baskets_since_dose"])
+            ):
+                combined = nxt.copy()
+                for col in target_cols:
+                    combined[col] = max(float(cur[col]), float(nxt[col]))
+                merged_rows.append(combined)
+                i += 2
+                continue
+
+        merged_rows.append(cur)
         i += 1
-    return df.iloc[keep_rows].reset_index(drop=True)
+    return pd.DataFrame(merged_rows).reset_index(drop=True)
 
 
 def prepare_213(workbook: openpyxl.Workbook) -> pd.DataFrame:
@@ -118,7 +147,7 @@ def prepare_213(workbook: openpyxl.Workbook) -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
 
     for r in range(3, ws.max_row + 1):
-        raw = tuple(ws.cell(r, c).value for c in range(1, ws.max_column + 1))
+        raw = tuple(ws.cell(r, c).value for c in range(1, 21))
         if all(v is None for v in raw) or raw in seen:
             continue
         seen.add(raw)
@@ -128,7 +157,6 @@ def prepare_213(workbook: openpyxl.Workbook) -> pd.DataFrame:
         is_cube_change = _has_marker(raw[14])
         is_filter_change = _has_marker(raw[17])
 
-        # Keep bath/cube change rows even if a lab test note marked the row invalid.
         if (
             is_bath_change == 0.0
             and is_cube_change == 0.0
@@ -141,23 +169,36 @@ def prepare_213(workbook: openpyxl.Workbook) -> pd.DataFrame:
         dt = _parse_datetime(raw[1], raw[2])
         if dt is None:
             continue
-        if dt.year in YEAR_FIXES_213:
+        if raw[1] == datetime(2016, 6, 14, 0, 0):
+            dt = dt.replace(year=2026, month=9, day=14)
+        elif dt.year in YEAR_FIXES_213:
             dt = dt.replace(year=YEAR_FIXES_213[dt.year])
         elif dt.year < 2018 or dt.year > 2026:
             continue
 
-        ph_balance = 1.0 if any(kw in comment for kw in PH_BALANCE_KEYWORDS) else 0.0
+        is_post_ph = any(kw in comment for kw in POST_PH_BALANCE_KEYWORDS)
+        ph_balance = (
+            1.0
+            if (not is_post_ph and any(kw in comment for kw in PH_BALANCE_KEYWORDS))
+            else 0.0
+        )
+
         dose_l = _to_float(raw[13])
         dose_s = _to_float(raw[12])
-        # Exclude fresh bath makeup (150 L) from routine dosing targets.
         if is_bath_change == 1.0 or (not np.isnan(dose_l) and dose_l >= 100.0):
             dose_l = 0.0
             dose_s = 0.0
         else:
             dose_l = 0.0 if np.isnan(dose_l) else dose_l
-            dose_s = dose_l * 180.0 if (np.isnan(dose_s) and dose_l > 0.0) else (0.0 if np.isnan(dose_s) else dose_s)
+            dose_s = (
+                dose_l * 180.0
+                if (np.isnan(dose_s) and dose_l > 0.0)
+                else (0.0 if np.isnan(dose_s) else dose_s)
+            )
 
         ph_lab = _to_float(raw[9])
+        if np.isnan(ph_lab):
+            ph_lab = _to_float(raw[8])
         if not np.isnan(ph_lab) and (ph_lab < 2.0 or ph_lab > 7.0):
             ph_lab = float("nan")
 
@@ -167,6 +208,7 @@ def prepare_213(workbook: openpyxl.Workbook) -> pd.DataFrame:
                 "year": dt.year,
                 "month": dt.month,
                 "day": dt.day,
+                "day_of_week": dt.weekday(),
                 "hour": dt.hour,
                 "minute": dt.minute,
                 "total_acid": _to_float(raw[6]),
@@ -174,7 +216,7 @@ def prepare_213(workbook: openpyxl.Workbook) -> pd.DataFrame:
                 "ph_lab": ph_lab,
                 "fe_ppm": _to_float(raw[10]),
                 "zr": _to_float(raw[11]),
-                "baskets_since_dose": _to_float(raw[15]),
+                "baskets_since_dose": _parse_number(raw[15]),
                 "m2_since_bath_change": _parse_number(raw[18]),
                 "baskets_since_bath_change": _parse_number(raw[19]),
                 "replace_cube": is_cube_change,
@@ -188,24 +230,24 @@ def prepare_213(workbook: openpyxl.Workbook) -> pd.DataFrame:
 
     df = pd.DataFrame(rows).sort_values("dt").reset_index(drop=True)
 
-    # Carry forward latest known readings within each bath cycle.
-    # Shift cycle so a bath-change row keeps the pre-change bath state.
-    prev_cycle = (df["replace_bath"] == 1.0).cumsum().shift(1, fill_value=0)
+    prev_bath_cycle = (df["replace_bath"] == 1.0).cumsum().shift(1, fill_value=0)
     for col in [
         "total_acid",
         "cr3",
         "ph_lab",
         "fe_ppm",
         "zr",
-        "baskets_since_dose",
         "m2_since_bath_change",
         "baskets_since_bath_change",
     ]:
-        df[col] = df.groupby(prev_cycle)[col].ffill()
+        df[col] = df.groupby(prev_bath_cycle)[col].ffill()
 
-    # Sparse cumulative bath counters default to 0 before the first recorded value.
-    df["m2_since_bath_change"] = df["m2_since_bath_change"].fillna(0.0)
-    df["baskets_since_bath_change"] = df["baskets_since_bath_change"].fillna(0.0)
+    prev_dose_cycle = (
+        ((df["add_surtec_l"] > 0.0) | (df["replace_bath"] == 1.0))
+        .cumsum()
+        .shift(1, fill_value=0)
+    )
+    df["baskets_since_dose"] = df.groupby(prev_dose_cycle)["baskets_since_dose"].ffill()
 
     prev_dose = df["dt"].where(df["add_surtec_l"] > 0.0).shift(1).ffill()
     prev_filter = df["dt"].where(df["replace_filter"] == 1.0).shift(1).ffill()
@@ -213,6 +255,14 @@ def prepare_213(workbook: openpyxl.Workbook) -> pd.DataFrame:
     df["days_since_filter_change"] = (
         df["dt"] - prev_filter
     ).dt.total_seconds() / 86400.0
+
+    post_dose_missing_bsk = df["baskets_since_dose"].isna() & (
+        df["days_since_last_dose"] <= 1.0
+    )
+    df.loc[post_dose_missing_bsk, "baskets_since_dose"] = 0.0
+
+    df["m2_since_bath_change"] = df["m2_since_bath_change"].fillna(0.0)
+    df["baskets_since_bath_change"] = df["baskets_since_bath_change"].fillna(0.0)
 
     required_cols = [
         "total_acid",
@@ -236,9 +286,10 @@ def prepare_213(workbook: openpyxl.Workbook) -> pd.DataFrame:
     df = _merge_same_day_dose(df, action_cols)
 
     output_order = [
-        "year",  # Stored for reference; ignored during training
+        "year",
         "month",
         "day",
+        "day_of_week",
         "hour",
         "minute",
         "total_acid",
@@ -267,7 +318,7 @@ def prepare_215(workbook: openpyxl.Workbook) -> pd.DataFrame:
     rows: list[dict[str, Any]] = []
 
     for r in range(4, ws.max_row + 1):
-        raw = tuple(ws.cell(r, c).value for c in range(1, ws.max_column + 1))
+        raw = tuple(ws.cell(r, c).value for c in range(1, 20))
         if all(v is None for v in raw) or raw in seen:
             continue
         seen.add(raw)
@@ -286,7 +337,6 @@ def prepare_215(workbook: openpyxl.Workbook) -> pd.DataFrame:
 
         display_us = _to_float(raw[9])
         conductivity_us = _to_float(raw[10])
-        # Comment on row 94 notes sensor BE2620 reads 0 for low conductivity values.
         if not np.isnan(conductivity_us) and conductivity_us == 0.0:
             conductivity_us = float("nan")
 
@@ -296,8 +346,11 @@ def prepare_215(workbook: openpyxl.Workbook) -> pd.DataFrame:
         replace_columns = _has_marker(raw[15])
         replace_bath = _has_marker(raw[16])
         comment_215 = f"{raw[3] or ''} {raw[4] or ''}".strip()
-        # Row 506 marks 'החלפת קולונות' in comments with 'X' shifted into the bath column.
-        if "החלפת קולונות" in comment_215 and replace_columns == 0.0 and replace_bath == 1.0:
+        if (
+            "החלפת קולונות" in comment_215
+            and replace_columns == 0.0
+            and replace_bath == 1.0
+        ):
             replace_columns = 1.0
             replace_bath = 0.0
 
@@ -307,6 +360,7 @@ def prepare_215(workbook: openpyxl.Workbook) -> pd.DataFrame:
                 "year": dt.year,
                 "month": dt.month,
                 "day": dt.day,
+                "day_of_week": dt.weekday(),
                 "hour": dt.hour,
                 "minute": dt.minute,
                 "ph_lab": ph_lab,
@@ -320,7 +374,6 @@ def prepare_215(workbook: openpyxl.Workbook) -> pd.DataFrame:
 
     df = pd.DataFrame(rows).sort_values("dt").reset_index(drop=True)
 
-    # Shift cycle so a bath-change row keeps measurements right before replacement.
     prev_cycle = (df["replace_bath"] == 1.0).cumsum().shift(1, fill_value=0)
     for col in ["ph_lab", "display_us", "conductivity_us"]:
         df[col] = df.groupby(prev_cycle)[col].ffill()
@@ -345,9 +398,10 @@ def prepare_215(workbook: openpyxl.Workbook) -> pd.DataFrame:
     df = _merge_same_day_dose(df, target_cols)
 
     output_order = [
-        "year",  # Stored for reference; ignored during training
+        "year",
         "month",
         "day",
+        "day_of_week",
         "hour",
         "minute",
         *required_cols,
@@ -366,11 +420,7 @@ def main() -> None:
         f"Saved {OUT_213} ({len(df_213)} rows | "
         f"dose={int((df_213['add_surtec_l'] > 0).sum())}, "
         f"ph_bal={int((df_213['ph_balance'] > 0).sum())}, "
-        f"filter={int((df_213['replace_filter'] > 0).sum())}, "
-        f"bath={int((df_213['replace_bath'] > 0).sum())}, "
-        f"cube={int((df_213['replace_cube'] > 0).sum())}, "
-        f"m2>0={int((df_213['m2_since_bath_change'] > 0).sum())}, "
-        f"bsk_bath>0={int((df_213['baskets_since_bath_change'] > 0).sum())})",
+        f"filter={int((df_213['replace_filter'] > 0).sum())})",
     )
 
     df_215 = prepare_215(workbook)

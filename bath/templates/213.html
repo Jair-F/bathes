@@ -22,6 +22,18 @@
           <input id="day" name="day" type="number" min="1" max="31" step="1" value="16" required />
         </div>
         <div class="field">
+          <label for="day_of_week">Day of Week</label>
+          <select id="day_of_week" name="day_of_week" required>
+            <option value="6">Sunday (ראשון)</option>
+            <option value="0">Monday (שני)</option>
+            <option value="1">Tuesday (שלישי)</option>
+            <option value="2" selected>Wednesday (רביעי)</option>
+            <option value="3">Thursday (חמישי)</option>
+            <option value="4">Friday (שישי)</option>
+            <option value="5">Saturday (שבת)</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="hour">Hour (0 – 23)</label>
           <input id="hour" name="hour" type="number" min="0" max="23" step="1" value="6" required />
         </div>
