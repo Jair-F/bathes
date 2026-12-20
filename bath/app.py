@@ -5,16 +5,17 @@ from typing import Any
 
 import torch
 import uvicorn
+from const import VERSION
 from dataset import FEATURE_COLS
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from bath.train import MODEL_PATH, device, predict_sample
+from train import MODEL_PATH, device, predict_sample
 from model import Network
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
-app = FastAPI(title="Bathes")
+app = FastAPI(title="Bathes", version=VERSION)
 app.mount("/static", StaticFiles(directory=TEMPLATES_DIR), name="static")
 
 _STATE: dict[str, Any] = {}
@@ -27,7 +28,10 @@ def _get_model_and_stats(
         if not model_path.exists():
             raise HTTPException(
                 status_code=503,
-                detail=f"Model checkpoint not found at {model_path}. Run bath/train.py first.",
+                detail=(
+                    f"Model checkpoint not found at {model_path}. "
+                    "Run bath/main.py first."
+                ),
             )
         model, checkpoint = Network.load_checkpoint(
             str(model_path),
@@ -50,6 +54,11 @@ def bath_213_page() -> FileResponse:
 @app.get("/215")
 def bath_215_page() -> FileResponse:
     return FileResponse(TEMPLATES_DIR / "215.html")
+
+
+@app.get("/version")
+def get_version() -> dict[str, str]:
+    return {"version": VERSION}
 
 
 @app.post("/predict")

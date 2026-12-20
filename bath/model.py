@@ -24,14 +24,6 @@ class _ResidualBlock(nn.Module):
 
 
 class Network(nn.Module):
-    """
-    Chemistry-primary Tabular Residual Network with Bounded Time Modulation:
-      - Bath chemistry backbone computes base dosing and maintenance logits.
-      - Date/time modulator (with training-only group blackout) applies a strictly
-        bounded tanh adjustment (+/- max_time_scale, default 8%) so timestamps
-        refine predictions without ever doubling outputs.
-    """
-
     def __init__(
         self,
         num_inputs: int = 19,

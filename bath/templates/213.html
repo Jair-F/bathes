@@ -102,6 +102,8 @@
     </section>
   </main>
 
+  <div id="footer"></div>
+
   <script>
     fetch("/static/bar.html")
       .then((res) => res.text())
@@ -111,6 +113,21 @@
           if (link.getAttribute("href") === "/213") {
             link.classList.add("active");
           }
+        }
+      });
+
+    fetch("/static/footer.html")
+      .then((res) => res.text())
+      .then(async (html) => {
+        document.getElementById("footer").innerHTML = html;
+        try {
+          const vRes = await fetch("/version");
+          if (vRes.ok) {
+            const { version } = await vRes.json();
+            document.getElementById("app-version").textContent = `v${version}`;
+          }
+        } catch (_) {
+          // Keeps static v1.0.0 fallback from footer.html
         }
       });
 

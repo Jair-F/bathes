@@ -1,1 +1,1 @@
-VERSION = '0.0.0'
+VERSION = "x.x.x"
